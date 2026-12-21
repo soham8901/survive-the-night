@@ -20,6 +20,10 @@
 --r1:8px;--r2:12px;--r3:16px;--r4:22px;
 --sh1:0 2px 10px rgba(0,0,0,.5);--sh2:0 10px 40px rgba(0,0,0,.6);--sh3:0 18px 64px rgba(0,0,0,.72);
 --glow:0 0 24px rgba(255,140,30,.45);--glow2:0 0 40px rgba(255,150,40,.75);
+--ink:#0b0614;
+/* HUD text that sits straight on the arena (no plate): a hard 1px outline in all directions plus a small drop, so it reads over bright and dark ground */
+--ol:1px 0 0 var(--ink),-1px 0 0 var(--ink),0 1px 0 var(--ink),0 -1px 0 var(--ink),1px 1px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink),0 2px 3px rgba(0,0,0,.8);
+--ol2:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),1px 2px 0 var(--ink),-1px 2px 0 var(--ink),1px -2px 0 var(--ink),-1px -2px 0 var(--ink),2px 1px 0 var(--ink),-2px 1px 0 var(--ink),2px -1px 0 var(--ink),-2px -1px 0 var(--ink),0 3px 4px rgba(0,0,0,.75);
 --ease:cubic-bezier(.2,.8,.25,1);--m:14px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--ground)}
@@ -54,48 +58,47 @@ position:absolute;left:50%;top:50%;width:1067px;height:600px;transform:translate
 /* ===== HUD ===== */
 #hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;z-index:1}
 #stage.ingame #hud{opacity:1}
-#hearts,#clockbox,#scorebox,#oilbox,#rites .rt{background:var(--plate);border:1px solid var(--line);box-shadow:var(--sh1),inset 0 1px 0 rgba(255,255,255,.07)}
-#hearts{position:absolute;left:calc(var(--m) + var(--sl));top:calc(var(--m) + var(--st));display:flex;gap:3px;padding:7px 12px;border-radius:999px}
+/* only the clock keeps a plate; hearts, score, lantern oil and the rites are bare contents drawn straight on the arena */
+#clockbox{background:var(--plate);border:1px solid var(--line);box-shadow:var(--sh1),inset 0 1px 0 rgba(255,255,255,.07)}
+#hearts{position:absolute;left:calc(var(--m) + var(--sl));top:calc(var(--m) + var(--st));display:flex;gap:4px}
 #hearts svg{box-sizing:content-box;width:26px;height:26px;padding:4px;margin:-4px;overflow:visible;background:radial-gradient(circle,rgba(255,140,30,.34),rgba(255,140,30,0) 70%)}
 #hearts .pk{fill:#ff8a1f;stroke:#7a2f00;stroke-width:1}
 #hearts .pk2{fill:#ffa43d;stroke:#7a2f00;stroke-width:1}
 #hearts .st{fill:#58a53a}
-#hearts svg.empty{background:none;opacity:.55}
-#hearts svg.empty .pk,#hearts svg.empty .pk2{fill:#241a36;stroke:#4a3b66}
-#hearts svg.empty .st{fill:#35503a}
+#hearts svg.empty{background:none;opacity:.85}
+#hearts svg.empty .pk,#hearts svg.empty .pk2{fill:#2a1f3f;stroke:#9984c4}
+#hearts svg.empty .st{fill:#4d6e4f}
 #hearts svg.hit{animation:heartHit .5s}
 #hearts svg.heal{animation:heal .6s var(--ease)}
 #hearts.crit svg:not(.empty){animation:beat .9s infinite}
 @keyframes heartHit{0%{transform:scale(1.7) rotate(-14deg)}100%{transform:none}}
 @keyframes heal{0%{transform:scale(.35);filter:brightness(2.4) hue-rotate(105deg)}35%{transform:scale(1.6) rotate(-8deg);filter:brightness(1.8) saturate(1.3) hue-rotate(105deg)}70%{transform:scale(.94);filter:brightness(1.25) hue-rotate(40deg)}100%{transform:none;filter:none}}
 @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
-#clockbox{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);text-align:center;width:244px;padding:7px 14px 8px;border-radius:var(--r2)}
+#clockbox{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);text-align:center;width:244px;padding:7px 14px 8px;border-radius:var(--r2);transition:opacity .3s}
 #clock{font:700 26px/1 var(--serif);letter-spacing:.08em;color:var(--amber);text-shadow:0 0 14px rgba(255,154,46,.55)}
 #clockbar{position:relative;height:6px;margin:7px 0 6px;background:rgba(255,236,203,.12);border-radius:4px;overflow:hidden}
 #clockbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(16.667% - 1px),rgba(10,5,20,.9) calc(16.667% - 1px),rgba(10,5,20,.9) 16.667%)}
 #clockfill{display:block;height:100%;width:0;background:linear-gradient(90deg,#5b4bb8,#ff9a2e 70%,#ffe08a);border-radius:4px}
-#scorebox{position:absolute;right:calc(var(--m) + var(--sr));top:calc(var(--m) + var(--st));min-width:140px;padding:8px 14px 9px;text-align:right;border-radius:var(--r2)}
-#score{font:700 28px/1 var(--serif);text-shadow:0 0 12px rgba(255,154,46,.4);font-variant-numeric:tabular-nums}
-#best{margin-top:4px;font:700 11px var(--sans);letter-spacing:.16em;color:rgba(255,236,203,.62)}
-#combo{margin-top:4px;font:700 12px var(--sans);letter-spacing:.12em;color:var(--amber);min-height:15px}
-#oilbox{position:absolute;left:calc(var(--m) + var(--sl));bottom:calc(var(--m) + var(--sb));width:236px;padding:9px 13px 10px;border-radius:var(--r2);display:grid;grid-template-columns:26px 1fr;column-gap:10px;row-gap:5px;align-items:center}
-#oilbox .ico{grid-row:1/3;box-sizing:content-box;width:26px;height:26px;padding:5px;margin:-5px;fill:var(--amber);background:radial-gradient(circle,rgba(255,150,40,.36),rgba(255,150,40,0) 68%)}
-#oilbar{height:12px;border-radius:7px;background:rgba(7,4,14,.82);border:1px solid var(--line);overflow:hidden}
+#scorebox{position:absolute;right:calc(var(--m) + var(--sr));top:calc(var(--m) + var(--st));text-align:right}
+#score{font:700 30px/1 var(--serif);text-shadow:var(--ol2),0 0 14px rgba(255,154,46,.45);font-variant-numeric:tabular-nums}
+#best{margin-top:5px;font:700 11px var(--sans);letter-spacing:.16em;color:rgba(255,236,203,.82);text-shadow:var(--ol)}
+#combo{margin-top:4px;font:700 12px var(--sans);letter-spacing:.12em;color:var(--amber);min-height:15px;text-shadow:var(--ol)}
+#oilbox{position:absolute;left:calc(var(--m) + var(--sl));bottom:calc(var(--m) + var(--sb));width:222px;display:grid;grid-template-columns:26px 1fr;column-gap:10px;row-gap:5px;align-items:center}
+#oilbox .ico{grid-row:1/3;box-sizing:content-box;width:26px;height:26px;padding:5px;margin:-5px;fill:var(--amber);stroke:var(--ink);stroke-width:1;paint-order:stroke fill;background:radial-gradient(circle,rgba(255,150,40,.36),rgba(255,150,40,0) 68%)}
+#oilbox .lbl{color:rgba(255,236,203,.88);text-shadow:var(--ol)}
+#oilbar{height:12px;border-radius:7px;background:rgba(7,4,14,.82);border:1px solid rgba(255,236,203,.42);box-shadow:0 0 0 1px rgba(11,6,20,.85);overflow:hidden}
 #oilfill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff7a1a,#ffd36b);transition:width .15s linear}
 #oilbox.low #oilfill{background:linear-gradient(90deg,#ff3d4f,#ff8a5a);animation:flick .5s infinite}
 #oilbox.low .lbl{color:var(--blood)}
 #oilbox.low .ico{fill:var(--blood)}
 @keyframes flick{50%{opacity:.45}}
-#flarebox{position:absolute;right:calc(var(--m) + var(--sr));bottom:calc(var(--m) + 54px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:5px}
+#flarebox{position:absolute;right:calc(var(--m) + var(--sr));bottom:calc(var(--m) + var(--sb));display:flex;flex-direction:column;align-items:center;gap:5px}
 #flarebox .lbl{text-shadow:0 1px 4px #000}
 #flare{--p:100;position:relative;width:54px;height:54px;border-radius:50%;background:conic-gradient(#ffb347 calc(var(--p)*1%),#2a1c40 0);display:grid;place-items:center;box-shadow:var(--sh1),0 0 0 2px rgba(255,154,46,.25)}
 #flare::before{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#2c1946,#0f0a1c)}
 #flare svg{position:relative;width:24px;height:24px;fill:rgba(255,236,203,.5)}
 #flare.ready{box-shadow:0 0 20px rgba(255,170,60,.7),0 0 0 2px #ffb347}
 #flare.ready svg{fill:var(--amber)}
-#corner{position:absolute;right:calc(var(--m) + var(--sr));bottom:calc(var(--m) + var(--sb));display:flex;gap:10px;z-index:6;pointer-events:none}
-#corner .btn{pointer-events:auto}
-#stage:not(.ingame) #btnPause{display:none}
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0;z-index:2}
 #banner b{display:block;font:700 64px/1 var(--serif);letter-spacing:.1em;color:var(--amber);text-shadow:0 0 30px rgba(255,154,46,.8),0 3px 0 #5a2200}
 #banner span{display:block;margin-top:12px;font:italic 20px var(--serif);letter-spacing:.12em;text-shadow:0 2px 8px #000}
@@ -149,6 +152,22 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #pause h2{font-size:38px;letter-spacing:.2em;color:var(--amber);text-shadow:0 0 24px rgba(255,140,30,.5)}
 .stack{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s5)}
 .stack .btn{width:100%}
+/* sound row on the pause card: mute button, volume slider, readout */
+.vol{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line2);text-align:left}
+.vol .btn.icon{flex:none}
+.vol .vs{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vol output{flex:none;min-width:46px;text-align:right;font:700 13px var(--sans);letter-spacing:.06em;color:var(--amber);font-variant-numeric:tabular-nums}
+.vol.off .vs,.vol.off output{opacity:.5}
+#vol{--n:1;-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;padding:0;background:transparent;cursor:pointer;touch-action:none}
+#vol:focus{outline:none}
+#vol::-webkit-slider-runnable-track{box-sizing:border-box;height:10px;border-radius:6px;border:1px solid rgba(255,236,203,.3);background:linear-gradient(90deg,#ff9a2e,#ffc861 calc(10px + (100% - 20px) * var(--n)),rgba(8,4,16,.78) calc(10px + (100% - 20px) * var(--n)))}
+#vol::-moz-range-track{box-sizing:border-box;height:10px;border-radius:6px;border:1px solid rgba(255,236,203,.3);background:linear-gradient(90deg,#ff9a2e,#ffc861 calc(10px + (100% - 20px) * var(--n)),rgba(8,4,16,.78) calc(10px + (100% - 20px) * var(--n)))}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:20px;height:20px;margin-top:-6px;border-radius:50%;border:2px solid #7a2f00;background:radial-gradient(circle at 38% 30%,#ffd36b,#ff8a1f 72%);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+#vol::-moz-range-thumb{box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:2px solid #7a2f00;background:radial-gradient(circle at 38% 30%,#ffd36b,#ff8a1f 72%);box-shadow:0 1px 3px rgba(0,0,0,.7)}
+#vol:hover::-webkit-slider-thumb,#vol:active::-webkit-slider-thumb{border-color:#ffc861}
+#vol:hover::-moz-range-thumb,#vol:active::-moz-range-thumb{border-color:#ffc861}
+#vol:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(255,200,97,.65)}
+#vol:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px rgba(255,200,97,.65)}
 /* blessings */
 #upgrade .inner{text-align:center;width:min(860px,calc(100% - 48px))}
 #upgrade h2{font-size:40px;letter-spacing:.12em;color:var(--amber);text-shadow:0 0 24px rgba(255,140,30,.5)}
@@ -185,7 +204,7 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #endStats div:nth-last-child(-n+2){border-bottom:0}
 #endStats b{font-variant-numeric:tabular-nums;color:var(--amber)}
 /* ===== boss HUD ===== */
-#bossbar{position:absolute;left:50%;top:calc(88px + var(--st));transform:translateX(-50%);width:440px;text-align:center;opacity:0;transition:opacity .4s}
+#bossbar{position:absolute;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);width:440px;text-align:center;opacity:0;transition:opacity .4s}
 #bossbar.show{opacity:1}
 #bossbar .nm{font:700 15px var(--serif);letter-spacing:.34em;color:#ffd0d6;text-shadow:0 0 14px rgba(255,60,80,.7);margin-bottom:5px;opacity:0}
 #bossbar .nm::before,#bossbar .nm::after{content:"\25C6";font-size:9px;letter-spacing:0;color:#e8b04a;margin:0 12px;vertical-align:2px}
@@ -198,22 +217,27 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
 #bossbar s{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,224,138,.95);box-shadow:0 0 4px #000;transform:translateX(-1px)}
 #bossbar .pc{margin-top:4px;font:700 11px var(--sans);letter-spacing:.2em;color:rgba(255,208,214,.85)}
 #bossbar[data-ph="4"] #bossfill{background:linear-gradient(90deg,#8a1cff,#ff3a6e 60%,#fff);animation:flick .6s infinite}
-#rites{position:absolute;right:calc(var(--m) + var(--sr));top:calc(114px + var(--st));width:214px;opacity:0;transition:opacity .4s;text-align:right}
+/* the rites: no card, just each rite's name, its status line and a slim countdown line, right-aligned under the score */
+#rites{position:absolute;right:calc(var(--m) + var(--sr));top:calc(92px + var(--st));width:224px;opacity:0;transition:opacity .4s;text-align:right}
 #rites.show{opacity:1}
-#rites .rt{margin-top:7px;padding:7px 10px 8px;border-radius:var(--r1);border-color:rgba(126,231,255,.38);text-align:left}
-#rites .rn{display:block;font:700 11px var(--sans);letter-spacing:.18em;color:var(--rite)}
-#rites .rs{display:block;margin-top:2px;font-size:12px;letter-spacing:.03em;color:rgba(255,236,203,.9)}
-#rites .rb{display:block;height:5px;margin-top:6px;border-radius:3px;background:rgba(255,236,203,.14);overflow:hidden}
+#rites>.lbl{color:rgba(255,236,203,.82);text-shadow:var(--ol)}
+#rites .rt{margin-top:8px}
+#rites .rn{display:block;font:700 12px var(--sans);letter-spacing:.14em;color:var(--rite);text-shadow:var(--ol);white-space:nowrap}
+#rites .rs{display:block;margin-top:2px;font:600 13px var(--sans);letter-spacing:.02em;color:var(--cream);text-shadow:var(--ol);white-space:nowrap}
+#rites .rb{display:block;height:6px;margin-top:5px;border-radius:3px;background:rgba(11,6,20,.72);border:1px solid rgba(255,236,203,.34);box-shadow:0 0 0 1px rgba(11,6,20,.8);overflow:hidden}
 #rites .rb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd8ff,#ffd36b)}
-#rites .rt.warn{border-color:rgba(255,228,92,.85)}
-#rites .rt.warn .rs{color:#ffe45c}
-#stage.boss #toast{top:152px}
+#rites .rt.warn .rn,#rites .rt.warn .rs{color:#ffe45c}
+#rites .rt.warn .rb b{background:#ffe45c}
+/* boss fight: the clock always reads 6:00 here, so its plate steps aside and the boss bar takes the top-centre slot */
+#stage.boss #clockbox{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+#stage.tight #bossbar{top:calc(60px + var(--st));width:400px}   /* W < 1000: stay under an 8-heart row */
+#stage.tight.boss #toast{top:130px}
 /* narrow arenas (aspect close to 1.2): keep the HUD plates from touching */
-#stage.narrow #hearts{padding:6px 9px}
+#stage.narrow #hearts{gap:3px}
 #stage.narrow #hearts svg{width:22px;height:22px}
 #stage.narrow #clockbox{width:204px}
 #stage.narrow #bossbar{width:380px}
-#stage.narrow #rites{width:196px;top:calc(150px + var(--st))}   /* the boss bar is wider than the gap beside it here: drop the list below the bar */
+#stage.narrow #rites{width:204px;top:calc(150px + var(--st))}   /* the boss bar is wider than the gap beside it here: drop the list below the bar */
 #stage.narrow h1{font-size:38px}
 #stage.narrow kbd{min-width:24px;height:24px;padding:0 6px;font-size:11px}
 #stage.narrow .panel{padding:var(--s3) var(--s4)}
@@ -315,6 +339,18 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
         <button id="btnRestart" class="btn ghost" tabindex="-1">RESTART</button>
         <button id="btnQuit" class="btn ghost" tabindex="-1">MAIN MENU</button>
       </div>
+      <div class="vol" id="volRow" role="group" aria-label="Sound">
+        <button id="btnMute" class="btn icon" tabindex="-1" aria-label="Mute" title="Sound" aria-pressed="false">
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          <span id="muteTxt" class="sr">SOUND ON</span>
+        </button>
+        <div class="vs">
+          <label class="lbl" for="vol">VOLUME</label>
+          <input id="vol" type="range" min="0" max="100" step="5" value="100" tabindex="-1" aria-label="Volume">
+        </div>
+        <output id="volVal" for="vol">100%</output>
+      </div>
     </div>
   </section>
 
@@ -339,14 +375,6 @@ kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 
     </div>
   </section>
 
-  <div id="corner">
-    <button id="btnPause" class="btn icon" tabindex="-1" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg></button>
-    <button id="btnMute" class="btn icon" tabindex="-1" aria-label="Mute" title="Sound" aria-pressed="false">
-      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
-      <span id="muteTxt" class="sr">SOUND ON</span>
-    </button>
-  </div>
 </div>
 </div>
 <noscript><p style="color:#fff;padding:2em">Surviving the Night needs JavaScript enabled.</p></noscript>
@@ -389,16 +417,18 @@ function mulberry32(a) {
 }
 
 /* ================= persistence ================= */
-const store = { best: 0, wins: 0, furthest: 0, mute: false, bossKills: 0, bossBestTime: 0 };
+const store = { best: 0, wins: 0, furthest: 0, mute: false, vol: 1, bossKills: 0, bossBestTime: 0 };
 try { Object.assign(store, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) { /* storage unavailable */ }
 store.best = +store.best || 0; store.wins = +store.wins || 0; store.furthest = +store.furthest || 0; store.mute = !!store.mute;
 store.bossKills = +store.bossKills || 0; store.bossBestTime = +store.bossBestTime || 0;
+store.vol = Number.isFinite(parseFloat(store.vol)) ? Math.round(Math.min(1, Math.max(0, parseFloat(store.vol))) * 20) / 20 : 1;   // pause-card volume: 0..1 in steps of 0.05, 1 = the original level
 const saveStore = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* ignore */ } };
 
 /* ================= audio (Web Audio, all synthesized) ================= */
 const SFX = (() => {
   let ac = null, master = null, windGain = null, noiseBuf = null, lastBurn = 0;
   const VOL = 0.5;
+  const level = () => store.mute ? 0 : VOL * store.vol * store.vol;   // squared: the slider feels even to the ear; 100% = the original master level
   function init() {
     if (ac) { if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } return; }
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -406,7 +436,7 @@ const SFX = (() => {
     if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;   // wait for a real gesture
     try {
       ac = new AC();
-      master = ac.createGain(); master.gain.value = store.mute ? 0 : VOL; master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = level(); master.connect(ac.destination);
       noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 2), ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -421,9 +451,17 @@ const SFX = (() => {
     } catch (e) { ac = null; }
   }
   function ambient(on) { if (ac && windGain) windGain.gain.setTargetAtTime(on ? 0.18 : 0, ac.currentTime, 0.4); }
-  function setMute(m) { store.mute = m; saveStore(); if (ac && master) master.gain.setTargetAtTime(m ? 0 : VOL, ac.currentTime, 0.03); }
+  function applyLevel() { if (ac && master) master.gain.setTargetAtTime(level(), ac.currentTime, 0.03); }
+  function setMute(m) {
+    if (store.vol <= 0) { m = false; store.vol = 0.5; }                 // the slider sits at zero and the icon shows "off": the button / M brings the sound back at half volume
+    store.mute = m; saveStore(); applyLevel();
+  }
+  function setVol(v) {                                                  // pause-card slider; moving it up un-mutes
+    store.vol = Math.min(1, Math.max(0, v)); if (store.vol > 0) store.mute = false;
+    saveStore(); applyLevel();
+  }
   function tone(f0, dur, type, vol, f1, delay) {
-    if (!ac || store.mute) return;
+    if (!ac || store.mute || store.vol <= 0) return;
     const t = ac.currentTime + (delay || 0);
     const o = ac.createOscillator(), g = ac.createGain();
     o.type = type || 'sine';
@@ -436,7 +474,7 @@ const SFX = (() => {
     o.start(t); o.stop(t + dur + 0.05);
   }
   function noise(dur, vol, type, f0, f1, delay) {
-    if (!ac || store.mute) return;
+    if (!ac || store.mute || store.vol <= 0) return;
     const t = ac.currentTime + (delay || 0);
     const s = ac.createBufferSource(); s.buffer = noiseBuf;
     const f = ac.createBiquadFilter(); f.type = type || 'lowpass';
@@ -449,7 +487,8 @@ const SFX = (() => {
     s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
   }
   return {
-    init, ambient, setMute,
+    init, ambient, setMute, setVol,
+    blip() { tone(660, .09, 'sine', .16, 880); },          // heard when the volume slider is released
     candy() { tone(784, .07, 'square', .07, 1175); tone(1175, .1, 'square', .06, 1568, .06); },
     flask() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'triangle', .13, f, i * .06)); },
     kill() { tone(420, .16, 'sawtooth', .07, 90); noise(.14, .1, 'bandpass', 1800, 400); },
@@ -510,6 +549,7 @@ function resize() {
   stage.style.setProperty('--fit', fit.toFixed(4));
   stage.style.transform = 'translate(-50%,-50%) scale(' + fit.toFixed(4) + ')';
   stage.classList.toggle('narrow', W < 900);
+  stage.classList.toggle('tight', W < 1000);
   const want = clamp(fit * (window.devicePixelRatio || 1), 0.6, rsCap);
   if (Math.abs(want - rs) > 0.04 || cvW !== W) {
     rs = want; cvW = W;
@@ -1124,9 +1164,12 @@ function refreshMenu() {
     box.appendChild(chip);
   }
 }
-function updateMuteLabel() {
-  $('muteTxt').textContent = store.mute ? 'SOUND OFF' : 'SOUND ON';
-  $('btnMute').setAttribute('aria-pressed', store.mute ? 'true' : 'false');   // the icon swaps on this attribute
+function updateMuteLabel() {                                  // the sound row lives on the pause card: mute button + volume slider + readout
+  const off = store.mute || store.vol <= 0, pct = Math.round(store.vol * 100), sl = $('vol');
+  $('muteTxt').textContent = off ? 'SOUND OFF' : 'SOUND ON';
+  $('btnMute').setAttribute('aria-pressed', off ? 'true' : 'false');   // the icon swaps on this attribute
+  sl.value = pct; sl.style.setProperty('--n', store.vol); sl.setAttribute('aria-valuetext', off ? 'Muted' : pct + '%');
+  $('volVal').textContent = off ? 'OFF' : pct + '%'; $('volRow').classList.toggle('off', off);
 }
 function toggleMute() { SFX.init(); SFX.setMute(!store.mute); updateMuteLabel(); }
 
@@ -1698,8 +1741,10 @@ onClick('btnQuit', toMenu);
 onClick('btnAgain', startGame);
 onClick('btnMenu', toMenu);
 onClick('btnBack', toMenu);
-onClick('btnPause', () => { if (state === 'playing') pauseGame(); else if (state === 'paused') resumeGame(); });
 onClick('btnMute', toggleMute);
+$('vol').addEventListener('pointerdown', () => { if (store.mute && store.vol > 0) { SFX.init(); SFX.setMute(false); updateMuteLabel(); } });   // touching the slider while muted brings the sound back, even if the value does not change
+$('vol').addEventListener('input', e => { SFX.init(); SFX.setVol(+e.target.value / 100); updateMuteLabel(); });
+$('vol').addEventListener('change', e => { e.currentTarget.blur(); SFX.blip(); });
 
 /* ===== BOSS ===== */
 /* Final fight at 6:00 AM: THE HOLLOW ANGEL. Everything in this section is inert while G.boss is null.
